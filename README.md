@@ -7,9 +7,8 @@ educonnect is a fully-featured online platform aimed at connecting college and u
 educonnect/
 │
 ├── app.py                      # Main Flask Backend application
+├── database.py                 # Shared MongoDB connection
 ├── requirements.txt            # Python dependencies
-├── database/
-│   └── database.db             # SQLite database file (auto-generated)
 │
 ├── templates/                  # Jinja2 HTML Templates
 │   ├── base.html               # Main base layout template
@@ -46,8 +45,13 @@ cd c:\educonnect
 pip install -r requirements.txt
 ```
 
-### 2. Run the Application
-Start the Flask application. Upon running the app for the first time, it automatically sets up the SQLite database and necessary configuration folders (`/uploads` & `/database`).
+### 2. Configure MongoDB and run the application
+
+Set `MONGO_URI` in your local `.env` using your Atlas connection string or a running local MongoDB server. For example, a local server can use `mongodb://127.0.0.1:27017/educonnect`. The database name in the URI takes precedence and defaults to `educonnect` when omitted. Restart Flask after changing the file.
+
+For Atlas, check that the cluster is available, your network resolves DNS SRV records, your IP is allowed and the database user has access to the selected database.
+
+Start Flask from the project folder.
 
 ```bash
 python app.py
@@ -55,7 +59,9 @@ python app.py
 
 ### 3. Access the Platform
 Once your Flask app is running, typically, it outputs a local address. Open a web browser and navigate to:
-[http://127.0.0.1:5000](http://127.0.0.1:5000)
+[http://127.0.0.1:5001](http://127.0.0.1:5001)
+
+Check [database connectivity](http://127.0.0.1:5001/health/db). HTTP 200 means MongoDB answered a ping. HTTP 503 means the connection is unavailable.
 
 ---
 

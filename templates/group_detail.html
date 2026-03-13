@@ -40,13 +40,17 @@
             <div class="chat-box" style="flex-grow: 1; border: none; border-radius: 0;">
                 {% if messages %}
                 {% for msg in messages %}
-                <div
-                    class="message {% if msg.user_id == current_user.id %}message-mine{% else %}message-other{% endif %}">
-                    <div class="message-meta">
-                        <strong>{{ msg.sender.name }}</strong> &middot; {{ msg.timestamp.strftime('%H:%M %b %d') }}
+                <div class="message-wrapper {% if msg.user_id|string == current_user.id %}wrapper-mine{% else %}wrapper-other{% endif %}">
+                    <div class="user-avatar-sm">
+                        {{ msg.sender.initials }}
                     </div>
-                    <div class="message-content">
-                        {{ msg.content }}
+                    <div class="message {% if msg.user_id|string == current_user.id %}message-mine{% else %}message-other{% endif %}" style="margin: 0; max-width: 80%;">
+                        <div class="message-meta">
+                            <strong>{{ msg.sender.name }}</strong> &middot; {{ msg.timestamp.strftime('%H:%M %b %d') }}
+                        </div>
+                        <div class="message-content">
+                            {{ msg.content }}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
@@ -176,7 +180,7 @@
                 <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
                     <div
                         style="width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 700; color: white; flex-shrink: 0;">
-                        {{ partner.user.name[0] }}
+                        {{ partner.user.initials }}
                     </div>
                     <div>
                         <h4 style="margin: 0; font-size: 1rem;">{{ partner.user.name }}</h4>

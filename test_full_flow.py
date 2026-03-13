@@ -1,7 +1,7 @@
 import requests
 import os
 
-BASE_URL = 'http://127.0.0.1:5000'
+BASE_URL = 'http://127.0.0.1:5001'
 
 def full_test():
     session = requests.Session()
@@ -24,25 +24,26 @@ def full_test():
         f.write("4. Cosine Similarity measures text closeness\n")
     print("2. Created test_notes.txt")
 
-    # 3. Upload file to group 1
+    # 3. Upload file to our group
+    group_id = '69b2e383cda685e27723a6ca'
     with open(test_file_path, 'rb') as f:
-        res = session.post(f'{BASE_URL}/groups/1/upload', files={'file': ('test_notes.txt', f, 'text/plain')})
+        res = session.post(f'{BASE_URL}/groups/{group_id}/upload', files={'file': ('test_notes.txt', f, 'text/plain')})
     print(f"3. Upload status: {res.status_code}")
 
     # 4. Find the resource ID (latest one)
-    # Query the database directly
-    import sqlite3
-    conn = sqlite3.connect('c:/EduConnect/instance/database.db')
-    cursor = conn.execute("SELECT id, file_name, file_path FROM resources ORDER BY id DESC LIMIT 1")
-    row = cursor.fetchone()
-    conn.close()
-
-    if not row:
+    from database import get_database
+    from dotenv import load_dotenv
+    load_dotenv()
+    db = get_database()
+    resource = db.resources.find_one({}, sort=[('upload_time', -1)])
+    
+    if not resource:
         print("ERROR: No resource found in database after upload!")
         return
 
-    resource_id, file_name, file_path = row
-    print(f"4. Found resource in DB: id={resource_id}, name={file_name}")
+    resource_id = str(resource['_id'])
+    file_name = resource['file_name']
+    print(f"4. Found resource in MongoDB: id={resource_id}, name={file_name}")
 
     # 5. Download the file via the server route
     download_res = session.get(f'{BASE_URL}/download/{resource_id}')

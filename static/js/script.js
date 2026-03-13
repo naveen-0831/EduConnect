@@ -230,5 +230,106 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ====================== AI CHATBOT LOGIC ======================
+    const chatbotWidget = document.getElementById('ai-chatbot-widget');
+    const chatbotToggle = document.getElementById('chatbot-toggle');
+    const chatbotClose = document.getElementById('chatbot-close');
+    const chatbotInput = document.getElementById('chatbot-input');
+    const chatbotSend = document.getElementById('chatbot-send');
+    const chatbotMessages = document.getElementById('chatbot-messages');
 
+    if (chatbotWidget && chatbotToggle) {
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWidget.classList.toggle('active');
+            if (chatbotWidget.classList.contains('active')) {
+                chatbotInput.focus();
+            }
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWidget.classList.remove('active');
+        });
+
+        const appendMessage = (text, isUser = false, save = true) => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = isUser ? 'user-message' : 'bot-message';
+            
+            // Basic Markdown handling
+            let formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            msgDiv.innerHTML = formattedText;
+            chatbotMessages.appendChild(msgDiv);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+
+            if (save) {
+                const history = JSON.parse(sessionStorage.getItem('educonnect_chat_history') || '[]');
+                history.push({ text, isUser });
+                sessionStorage.setItem('educonnect_chat_history', JSON.stringify(history));
+            }
+        };
+
+        // Load History
+        const loadChatHistory = () => {
+            const history = JSON.parse(sessionStorage.getItem('educonnect_chat_history') || '[]');
+            if (history.length > 0) {
+                // Clear initial message if history exists
+                chatbotMessages.innerHTML = '';
+                history.forEach(msg => appendMessage(msg.text, msg.isUser, false));
+            }
+        };
+        loadChatHistory();
+
+        const showTypingIndicator = () => {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'chatbot-typing';
+            indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            chatbotMessages.appendChild(indicator);
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        };
+
+        const hideTypingIndicator = () => {
+            const indicator = document.getElementById('chatbot-typing');
+            if (indicator) indicator.remove();
+        };
+
+        const sendMessage = async () => {
+            const message = chatbotInput.value.trim();
+            if (!message) return;
+
+            chatbotInput.value = '';
+            appendMessage(message, true);
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message }),
+                });
+
+                const data = await response.json();
+                hideTypingIndicator();
+
+                if (response.ok) {
+                    appendMessage(data.response);
+                } else {
+                    appendMessage(data.message || 'Sorry, I encountered an error. Please try again later.');
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                appendMessage('Network error. Please check your connection.');
+                console.error('Chat error:', error);
+            }
+        };
+
+        chatbotSend.addEventListener('click', sendMessage);
+        chatbotInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    }
 });

@@ -1,8 +1,7 @@
 import requests
-import json
 import os
 
-BASE_URL = 'http://127.0.0.1:5000'
+BASE_URL = 'http://127.0.0.1:5001'
 
 def test_upload():
     session = requests.Session()
@@ -16,8 +15,7 @@ def test_upload():
     print("Logged in")
     
     # 2. Get the group ID (assuming at least one group exists from earlier tests)
-    # We can just upload to group 1
-    group_id = 1
+    group_id = '69b2e383cda685e27723a6ca'
     
     # 3. Upload a file
     file_path = 'c:/EduConnect/dummy.txt'

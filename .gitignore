@@ -24,3 +24,11 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+latest_email.txt
+dashboard_debug.txt
+diff_head.txt
+diff_head2.txt
+dummy.txt
+deployment/
